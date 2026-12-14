@@ -11,6 +11,7 @@ This is a monolithic Wagtail CMS site for tomd.org. The project was recently con
 - Python 3.12
 - PostgreSQL (production) / SQLite (local dev)
 - Tailwind CSS (standalone CLI)
+- Wagtail's API v3 (a preview) at `/api/v3-preview/`, for API token holders only
 - Deployed on Coolify (Docker), auto-deploys on push to `master`
 
 ## Development Commands
@@ -98,7 +99,7 @@ Default: `tomd.settings.dev` (set in `manage.py`)
 - **blog** - BlogPage model with StreamField for rich content (headings, paragraphs, images, embeds)
 - **sibford_sessions** - A record of the Sibford Sessions concerts: a sessions list and a page per session with its write-up, videos and photos. Named `sibford_sessions` because the label `sessions` belongs to `django.contrib.sessions`
 - **wagtail_mux** (from PyPI, `wagtail-mux`) - Videos held at Mux: the Videos section of the admin, a chooser, and the `{% mux_player %}` tag
-- **tomd** - Main project app (settings, URLs, base templates, static assets)
+- **tomd** - Main project app (settings, URLs, base templates, static assets, and `api_guard.py`)
 
 ### Content Models
 
@@ -115,6 +116,39 @@ Default: `tomd.settings.dev` (set in `manage.py`)
 
 **Mux settings** (`tomd/settings/base.py`): `MUX_TOKEN_ID`, `MUX_TOKEN_SECRET`, `MUX_WEBHOOK_SECRET`, `MUX_SIGNING_KEY_ID` and `MUX_SIGNING_PRIVATE_KEY` come from the environment. The Mux environment also holds older assets unrelated to this site, so `MUX_IMPORT_UNKNOWN_ASSETS` is off; run `mux_sync` only with `--no-import`. Mux's webhook points at `/mux/webhook/`.
 
+### The API (Wagtail API v3)
+
+Wagtail's API v3 is mounted at `/api/v3-preview/` (`tomd/urls.py`). It is a preview in Wagtail 8.0 and 8.1 and may change; Wagtail plans it to be stable in 8.2. wagtail-mux 0.2.0 adds its video routes at `/api/v3-preview/mux-videos/`.
+
+**Token holders only.** `tomd/api_guard.py` (`APITokenRequiredMiddleware`, first in `MIDDLEWARE`) answers 401 to every request under `/api/` without a valid, unrevoked token of an active user. Wagtail's own routes would otherwise let anyone read live pages, images, documents and redirects, and the docs and OpenAPI schema, which would list unlisted session pages. The guard covers the docs page and `openapi.json` too, so the docs page can't be used from a browser; fetch `openapi.json` with the token instead. An admin session cookie is not a token. `tomd/test_api.py` checks every API route, so a route added by a package later is covered without a change.
+
+**Tokens** are made in the admin (Settings › API tokens) and act as their user, with that user's permissions. Send `Authorization: Bearer wagtail_…`. Only a digest is stored, tied to `SECRET_KEY`: changing it without `SECRET_KEY_FALLBACKS` revokes every token. Tom's token for the live site is in `~/.zsh_private` as `TOMD_API_TOKEN`; never print it or write it anywhere.
+
+**Writing session pages.** The writable fields are the `api_fields` in `sibford_sessions/models.py`.
+
+```bash
+curl -s -X POST https://tomd.org/api/v3-preview/pages/ \
+  -H "Authorization: Bearer $TOMD_API_TOKEN" -H "Content-Type: application/json" \
+  -d '{"meta": {"type": "sibford_sessions.SessionPage", "parent_id": 23},
+       "title": "...", "date": "2026-01-24",
+       "body": [{"type": "paragraph", "value": "<p>...</p>"}, {"type": "video", "value": 12}],
+       "videos": [{"video_id": 12, "title": "...", "composer": "", "visible": true}],
+       "photos": [{"image_id": 5, "caption": "", "credit": ""}],
+       "links": [{"label": "...", "url": "https://..."}]}'
+```
+
+- `parent_id` 23 is the sessions index on tomd.org (check with `GET pages/?type=sibford_sessions.SessionIndexPage`).
+- A create, or a `PATCH`, makes a **draft** unless the body has `"meta": {"action": "publish"}`. `GET pages/{id}/?version=draft` reads the draft.
+- Foreign keys are written as `<name>_id` (`video_id`, `image_id`, `lead_image_id`) and read as objects. Videos read as a short description, with no playback ID for a signed video.
+- A `PATCH` changes only the fields it names. A StreamField it names (`body`) is replaced whole.
+- A child relation it names (`videos`, `photos`, `links`) is replaced as a set:
+  - a row with an `id` is edited in place;
+  - a row without one is added;
+  - an existing row left out is deleted.
+- **Each row is replaced whole: send every field.** As with the admin's tick box, a video row without `"visible": true` is hidden, and a text field left out is emptied.
+- Validation is the admin form's: errors come back as 422 `application/problem+json`.
+- Images are uploaded with `POST /api/v3-preview/images/` (multipart: `file`, `title`). Videos are created with `POST /api/v3-preview/mux-videos/`, which gives back an upload address to `PUT` the file to, or takes a `url` for Mux to fetch; see the wagtail-mux README. That creates real Mux assets.
+
 **BlogPage** (`blog/models.py`):
 - `date` field for post date
 - `body` StreamField with these block types:
@@ -129,6 +163,7 @@ Default: `tomd.settings.dev` (set in `manage.py`)
 - `/about/` - About page (BlogPage with slug "about")
 - `/[slug]/` - BlogPage detail pages
 - `/admin/` - Wagtail admin
+- `/api/v3-preview/` - Wagtail's API v3, token holders only (see "The API" above)
 - `/django-admin/` - Django admin
 - `/documents/` - Wagtail document serving
 
@@ -179,7 +214,7 @@ Default: `tomd.settings.dev` (set in `manage.py`)
 ## Important Context
 
 ### Recent Migration
-This site was recently consolidated from a headless architecture. The following have been removed:
+This site was recently consolidated from a headless architecture. The following have been removed (the API now is Wagtail's API v3, for token holders, described above):
 - Django REST Framework API endpoints
 - django-cors-headers
 - wagtail-headless-preview
@@ -252,7 +287,7 @@ When you add Tailwind classes to templates, rebuild the CSS to include those uti
 
 ## Testing
 
-Tests live in `tomd/tests.py` and build their own fixture pages. Run them with `python manage.py test`.
+Tests live in `tomd/tests.py`, `tomd/test_api.py` (the API guard), `sibford_sessions/tests.py` and `sibford_sessions/test_api.py` (writing sessions through the API), and build their own fixture pages. Run them with `python manage.py test`.
 
 GitHub Actions (`.github/workflows/ci.yml`) installs `requirements.txt` on Python 3.12 and runs `manage.py check`, `makemigrations --check --dry-run`, `collectstatic` with production settings and the tests on pull requests and pushes to `master`. Dependabot (`.github/dependabot.yml`) opens weekly update PRs.
 

@@ -33,6 +33,7 @@ INSTALLED_APPS = [
     "blog",
     "sibford_sessions",
     "wagtail_mux",
+    "wagtail.api.v3",
     "wagtail_ai",
     "wagtail.contrib.forms",
     "wagtail.contrib.redirects",
@@ -59,6 +60,8 @@ INSTALLED_APPS = [
 ]
 
 MIDDLEWARE = [
+    # First, so that nothing under /api/ answers without a token
+    "tomd.api_guard.APITokenRequiredMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.middleware.security.SecurityMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",

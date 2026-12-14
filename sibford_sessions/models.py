@@ -10,6 +10,7 @@ from django.utils import timezone
 from modelcluster.fields import ParentalKey
 from wagtail import blocks
 from wagtail.admin.panels import FieldPanel, InlinePanel, MultiFieldPanel
+from wagtail.api import APIField
 from wagtail.embeds.blocks import EmbedBlock
 from wagtail.fields import RichTextField, StreamField
 from wagtail.images.blocks import ImageChooserBlock
@@ -29,6 +30,8 @@ class SessionIndexPage(Page):
     intro = RichTextField(blank=True, features=["bold", "italic", "link"])
 
     content_panels = Page.content_panels + [FieldPanel("intro")]
+
+    api_fields = [APIField("intro", writable=True)]
 
     max_count = 1
     parent_page_types = ["home.HomePage"]
@@ -117,6 +120,26 @@ class SessionPage(Page):
             heading="Who can find this session",
         )
     ] + Page.promote_panels
+
+    # Read and written through the API (/api/v3-preview/pages/), for token
+    # holders only. A row the request leaves out of videos, photos or links
+    # is deleted, and a row's own fields are replaced as a whole.
+    api_fields = [
+        APIField(name, writable=True)
+        for name in [
+            "date",
+            "performers",
+            "summary",
+            "lead_image",
+            "body",
+            "programme",
+            "listed",
+            "crm_event_slug",
+            "videos",
+            "photos",
+            "links",
+        ]
+    ]
 
     search_fields = Page.search_fields + [
         index.SearchField("performers"),
@@ -210,6 +233,13 @@ class SessionVideo(Orderable):
         FieldPanel("visible"),
     ]
 
+    # Send "visible" every time: like the admin's tick box, leaving it out
+    # of a row means unticked.
+    api_fields = [
+        APIField(name, writable=True)
+        for name in ["video", "title", "composer", "note", "start_time", "visible"]
+    ]
+
     @property
     def display_title(self):
         return self.title or self.video.title
@@ -227,6 +257,10 @@ class SessionPhoto(Orderable):
 
     panels = [FieldPanel("image"), FieldPanel("caption"), FieldPanel("credit")]
 
+    api_fields = [
+        APIField(name, writable=True) for name in ["image", "caption", "credit"]
+    ]
+
 
 class SessionLink(Orderable):
     page = ParentalKey(SessionPage, on_delete=models.CASCADE, related_name="links")
@@ -234,3 +268,5 @@ class SessionLink(Orderable):
     url = models.URLField("URL")
 
     panels = [FieldPanel("label"), FieldPanel("url")]
+
+    api_fields = [APIField(name, writable=True) for name in ["label", "url"]]
