@@ -3,7 +3,7 @@ Django>=5.2,<5.3
 wagtail>=8.1,<8.2
 wagtail-ai
 wagtailmedia
-wagtail-mux
+wagtail-mux>=0.2.0
 dj-database-url
 django-storages[s3]
 psycopg2-binary

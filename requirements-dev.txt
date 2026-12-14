@@ -446,7 +446,7 @@ wagtail==8.1
     #   wagtailmedia
 wagtail-ai==3.1.1
     # via -r requirements.txt
-wagtail-mux==0.1.0
+wagtail-mux==0.2.0
     # via -r requirements.txt
 wagtailmedia==0.19.1
     # via -r requirements.txt
