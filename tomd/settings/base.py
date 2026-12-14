@@ -97,6 +97,10 @@ else:
         "default": {
             "ENGINE": "django.db.backends.sqlite3",
             "NAME": os.path.join(BASE_DIR, "db.sqlite3"),
+            # SQLite allows one writer at a time, and Wagtail's autosave and
+            # preview both write in the background. Have a writer wait for
+            # its turn rather than fail with "database is locked".
+            "OPTIONS": {"transaction_mode": "IMMEDIATE", "timeout": 20},
         }
     }
 
