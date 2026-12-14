@@ -1,5 +1,5 @@
 # Direct dependencies. requirements.txt is generated from this file, see README.
-Django>=5.2,<5.3
+Django>=5.2.20,<5.3
 wagtail>=8.1,<8.2
 wagtail-ai
 wagtailmedia
