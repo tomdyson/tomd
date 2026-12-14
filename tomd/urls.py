@@ -6,11 +6,14 @@ from django.views.generic import RedirectView
 from wagtail.admin import urls as wagtailadmin_urls
 from wagtail import urls as wagtail_urls
 from wagtail.documents import urls as wagtaildocs_urls
+from wagtail.api.v3.urls import api
 
 urlpatterns = [
     re_path(r"^django-admin/", admin.site.urls),
     re_path(r"^admin/", include(wagtailadmin_urls)),
     re_path(r"^documents/", include(wagtaildocs_urls)),
+    # Wagtail's API v3 (a preview), for token holders only: see tomd/api_guard.py
+    path("api/v3-preview/", api.urls),
     # Mux's webhooks, which tell the site when a video is ready
     path("mux/", include("wagtail_mux.urls")),
     # Redirect /x/* to S3 share bucket (migrated from Netlify redirect rule)
