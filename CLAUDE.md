@@ -96,6 +96,8 @@ Default: `tomd.settings.dev` (set in `manage.py`)
 ### Apps Structure
 - **home** - HomePage model, displays blog post listing on the homepage
 - **blog** - BlogPage model with StreamField for rich content (headings, paragraphs, images, embeds)
+- **sibford_sessions** - A record of the Sibford Sessions concerts: a sessions list and a page per session with its write-up, videos and photos. Named `sibford_sessions` because the label `sessions` belongs to `django.contrib.sessions`
+- **wagtail_mux** (from PyPI, `wagtail-mux`) - Videos held at Mux: the Videos section of the admin, a chooser, and the `{% mux_player %}` tag
 - **tomd** - Main project app (settings, URLs, base templates, static assets)
 
 ### Content Models
@@ -104,6 +106,14 @@ Default: `tomd.settings.dev` (set in `manage.py`)
 - Displays list of blog posts in reverse chronological order
 - Filters out pages with `show_in_menus=True` (like the About page)
 - No custom fields beyond standard Page fields
+
+**SessionIndexPage** and **SessionPage** (`sibford_sessions/models.py`):
+- The index lives under the homepage and lists only sessions with "Show on the sessions list" ticked, coming ones first
+- A session has a date, performers, summary, lead image, a write-up StreamField (the blog's blocks plus a Mux video block), ordered videos, photos with credits, a programme and links
+- A session is unlisted by default: off the list, with a `noindex` robots tag. Each video row has a "Show" tick, for holding one back until the performer agrees
+- "Ticket event" is the event's slug at tickets.tomd.org; a booking link shows until the day of the session
+
+**Mux settings** (`tomd/settings/base.py`): `MUX_TOKEN_ID`, `MUX_TOKEN_SECRET`, `MUX_WEBHOOK_SECRET`, `MUX_SIGNING_KEY_ID` and `MUX_SIGNING_PRIVATE_KEY` come from the environment. The Mux environment also holds older assets unrelated to this site, so `MUX_IMPORT_UNKNOWN_ASSETS` is off; run `mux_sync` only with `--no-import`. Mux's webhook points at `/mux/webhook/`.
 
 **BlogPage** (`blog/models.py`):
 - `date` field for post date
@@ -236,6 +246,7 @@ Tailwind scans these paths (defined in `tailwind.config.js`):
 - `./tomd/templates/**/*.html`
 - `./home/templates/**/*.html`
 - `./blog/templates/**/*.html`
+- `./sibford_sessions/templates/**/*.html`
 
 When you add Tailwind classes to templates, rebuild the CSS to include those utilities.
 

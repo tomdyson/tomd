@@ -1,0 +1,20 @@
+{% load wagtailcore_tags wagtailimages_tags %}
+<li class="pb-8 sm:flex sm:gap-6 sm:items-start">
+    {% if session.lead_image %}
+        <a href="{% pageurl session %}" class="block shrink-0 pb-3 sm:pb-0">
+            {% image session.lead_image fill-480x320 class="rounded w-full sm:w-56 h-auto block" loading="lazy" %}
+        </a>
+    {% endif %}
+    <div>
+        <a href="{% pageurl session %}" class="text-4xl avenir font-bold leading-none tracking-tight text-gray-800 no-underline">
+            {{ session.title }}
+        </a>
+        <p class="date pt-1 athelas font-light text-red-500">
+            {% if session.performers %}{{ session.performers }} · {% endif %}<span class="date-format" data-date="{{ session.date|date:'Y-m-d' }}">{{ session.date }}</span>
+        </p>
+        {% if session.summary %}<p class="athelas text-xl text-gray-700 pt-2 max-w-2xl">{{ session.summary }}</p>{% endif %}
+        {% if session.booking_url %}
+            <p class="pt-3"><a href="{{ session.booking_url }}" class="avenir underline">Book a place</a></p>
+        {% endif %}
+    </div>
+</li>

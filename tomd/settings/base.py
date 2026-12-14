@@ -31,6 +31,8 @@ CSRF_TRUSTED_ORIGINS = [
 INSTALLED_APPS = [
     "home",
     "blog",
+    "sibford_sessions",
+    "wagtail_mux",
     "wagtail_ai",
     "wagtail.contrib.forms",
     "wagtail.contrib.redirects",
@@ -95,6 +97,10 @@ else:
         "default": {
             "ENGINE": "django.db.backends.sqlite3",
             "NAME": os.path.join(BASE_DIR, "db.sqlite3"),
+            # SQLite allows one writer at a time, and Wagtail's autosave and
+            # preview both write in the background. Have a writer wait for
+            # its turn rather than fail with "database is locked".
+            "OPTIONS": {"transaction_mode": "IMMEDIATE", "timeout": 20},
         }
     }
 
@@ -166,5 +172,16 @@ WAGTAIL_AI = {
         },
     },
 }
+
+# Mux, for the videos of the Sibford Sessions (wagtail-mux).
+MUX_TOKEN_ID = env.get("MUX_TOKEN_ID")
+MUX_TOKEN_SECRET = env.get("MUX_TOKEN_SECRET")
+MUX_WEBHOOK_SECRET = env.get("MUX_WEBHOOK_SECRET")
+MUX_SIGNING_KEY_ID = env.get("MUX_SIGNING_KEY_ID")
+MUX_SIGNING_PRIVATE_KEY = env.get("MUX_SIGNING_PRIVATE_KEY")
+# The Mux environment holds older assets that have nothing to do with this
+# site, so only videos uploaded here get a record. For the same reason, run
+# mux_sync only with --no-import.
+MUX_IMPORT_UNKNOWN_ASSETS = False
 
 WAGTAILIMAGES_IMAGE_FORM_BASE = "wagtail_ai.forms.DescribeImageForm"

@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% load wagtailcore_tags wagtailimages_tags wagtail_mux_tags %}
+
+{% block extra_head %}
+    {% if not page.listed %}<meta name="robots" content="noindex" />{% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="container sm:px-16 px-6 pt-8 pb-16 max-w-5xl">
+    <p class="avenir text-sm uppercase tracking-widest text-gray-500 pb-2">
+        {% with index=page.get_parent %}
+            {% if index.live %}<a href="{% pageurl index %}" class="no-underline text-gray-500">{{ index.title }}</a>{% else %}{{ index.title }}{% endif %}
+        {% endwith %}
+    </p>
+    <h1 class="text-5xl avenir font-bold leading-none tracking-tight text-gray-800 pb-3">{{ page.title }}</h1>
+    <p class="date athelas font-light text-red-500 pb-6">
+        {% if page.performers %}{{ page.performers }} · {% endif %}<span class="date-format" data-date="{{ page.date|date:'Y-m-d' }}">{{ page.date }}</span>
+    </p>
+
+    {% if page.booking_url %}
+        <p class="pb-6">
+            <a href="{{ page.booking_url }}" class="avenir inline-block rounded bg-gray-800 px-4 py-2 text-white no-underline">Book a place</a>
+        </p>
+    {% endif %}
+
+    {% if page.lead_image %}
+        {% image page.lead_image width-1600 class="my-2 rounded max-h-[75vh] w-auto block" %}
+    {% endif %}
+
+    {% for block in page.body %}
+        {% if block.block_type == 'image' %}
+            {% image block.value width-1600 class="my-2 rounded max-h-[75vh] w-auto block" %}
+        {% elif block.block_type == 'heading' %}
+            <h2 class="athelas text-xl mt-8 pb-4 leading-tight tracking-tight max-w-2xl">{{ block.value }}</h2>
+        {% elif block.block_type == 'paragraph' %}
+            <div class="copy">
+                {{ block.value|richtext }}
+            </div>
+        {% elif block.block_type == 'video' %}
+            <div class="my-4 max-w-3xl">
+                {% mux_player block.value default_hidden_captions=True %}
+            </div>
+        {% elif block.block_type == 'embed' %}
+            <div class="my-2">
+                {{ block.value }}
+            </div>
+        {% endif %}
+    {% endfor %}
+
+    {% if videos %}
+        <section class="mt-12">
+            <h2 class="avenir text-3xl font-bold tracking-tight text-gray-800 pb-2">Videos</h2>
+            {% for item in videos %}
+                <article class="mt-8 max-w-3xl" id="video-{{ forloop.counter }}">
+                    <h3 class="athelas text-2xl leading-tight">
+                        {{ item.display_title }}{% if item.composer %} <span class="text-gray-500">· {{ item.composer }}</span>{% endif %}
+                    </h3>
+                    <div class="mt-3">
+                        {% if item.start_time %}
+                            {% mux_player item.video default_hidden_captions=True start_time=item.start_time %}
+                        {% else %}
+                            {% mux_player item.video default_hidden_captions=True %}
+                        {% endif %}
+                    </div>
+                    {% if item.note %}<p class="athelas text-lg text-gray-600 mt-2">{{ item.note|linebreaksbr }}</p>{% endif %}
+                </article>
+            {% endfor %}
+        </section>
+    {% endif %}
+
+    {% if page.programme %}
+        <section class="mt-12">
+            <h2 class="avenir text-3xl font-bold tracking-tight text-gray-800 pb-2">Programme</h2>
+            <div class="copy programme">{{ page.programme|richtext }}</div>
+        </section>
+    {% endif %}
+
+    {% if photos %}
+        <section class="mt-12">
+            <h2 class="avenir text-3xl font-bold tracking-tight text-gray-800 pb-4">Photos</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                {% for photo in photos %}
+                    {% image photo.image width-2000 as full %}
+                    <figure>
+                        <a href="{{ full.url }}">
+                            {% image photo.image fill-800x600 class="rounded w-full h-auto block" loading="lazy" %}
+                        </a>
+                        {% if photo.caption or photo.credit %}
+                            <figcaption class="athelas text-base text-gray-600 pt-1">
+                                {{ photo.caption }}{% if photo.caption and photo.credit %} · {% endif %}{% if photo.credit %}Photo: {{ photo.credit }}{% endif %}
+                            </figcaption>
+                        {% endif %}
+                    </figure>
+                {% endfor %}
+            </div>
+        </section>
+    {% endif %}
+
+    {% if page.links.all %}
+        <section class="mt-12">
+            <h2 class="avenir text-3xl font-bold tracking-tight text-gray-800 pb-2">Links</h2>
+            <ul class="copy">
+                {% for link in page.links.all %}
+                    <li><a href="{{ link.url }}" class="underline">{{ link.label }}</a></li>
+                {% endfor %}
+            </ul>
+        </section>
+    {% endif %}
+</div>
+
+{% if has_video %}{% mux_player_script %}{% endif %}
+{% endblock %}
