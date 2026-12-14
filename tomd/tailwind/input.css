@@ -1,8 +1,9 @@
 @import "tailwindcss";
 
-@source "../../templates/**/*.html";
-@source "../../../home/templates/**/*.html";
-@source "../../../blog/templates/**/*.html";
+@source "../templates/**/*.html";
+@source "../../home/templates/**/*.html";
+@source "../../blog/templates/**/*.html";
+@source "../../sibford_sessions/templates/**/*.html";
 
 .avenir {
   font-family: "avenir next", avenir, -apple-system, BlinkMacSystemFont,
@@ -43,4 +44,14 @@
 
 .date {
   font-size: 1.4rem;
+}
+/* A session's programme may be a list */
+.programme ol {
+  list-style: decimal;
+  padding-left: 1.5em;
+}
+
+.programme ul {
+  list-style: disc;
+  padding-left: 1.5em;
 }

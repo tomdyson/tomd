@@ -1,5 +1,5 @@
 from django.conf import settings
-from django.urls import include, re_path
+from django.urls import include, path, re_path
 from django.contrib import admin
 from django.views.generic import RedirectView
 
@@ -11,6 +11,8 @@ urlpatterns = [
     re_path(r"^django-admin/", admin.site.urls),
     re_path(r"^admin/", include(wagtailadmin_urls)),
     re_path(r"^documents/", include(wagtaildocs_urls)),
+    # Mux's webhooks, which tell the site when a video is ready
+    path("mux/", include("wagtail_mux.urls")),
     # Redirect /x/* to S3 share bucket (migrated from Netlify redirect rule)
     re_path(
         r"^x/(?P<path>.*)$",

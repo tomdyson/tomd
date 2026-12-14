@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% load wagtailcore_tags wagtailimages_tags %}
+
+{% block content %}
+<div class="container sm:px-16 px-6 pt-8 pb-16 max-w-5xl">
+    <h1 class="text-5xl avenir font-bold leading-none tracking-tight text-gray-800 pb-6">{{ page.title }}</h1>
+
+    {% if page.intro %}
+        <div class="copy pb-8">{{ page.intro|richtext }}</div>
+    {% endif %}
+
+    {% if upcoming_sessions %}
+        <h2 class="avenir text-sm uppercase tracking-widest text-gray-500 pt-4 pb-4">Coming up</h2>
+        <ul>
+            {% for session in upcoming_sessions %}
+                {% include "sibford_sessions/_session_item.html" %}
+            {% endfor %}
+        </ul>
+        {% if past_sessions %}
+            <h2 class="avenir text-sm uppercase tracking-widest text-gray-500 pt-8 pb-4">Past sessions</h2>
+        {% endif %}
+    {% endif %}
+
+    <ul>
+        {% for session in past_sessions %}
+            {% include "sibford_sessions/_session_item.html" %}
+        {% endfor %}
+    </ul>
+</div>
+{% endblock %}
