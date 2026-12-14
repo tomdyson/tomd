@@ -34,7 +34,9 @@ beautifulsoup4==4.15.0
 black==26.10.1
     # via -r requirements-dev.in
 boto3==1.35.90
-    # via -r requirements.txt
+    # via
+    #   -r requirements.txt
+    #   django-storages
 botocore==1.35.99
     # via
     #   -r requirements.txt
@@ -47,7 +49,7 @@ certifi==2025.11.12
     #   httpx
     #   requests
     #   sentry-sdk
-cffi==2.1.1 ; platform_python_implementation != 'PyPy'
+cffi==2.1.1
     # via
     #   -r requirements.txt
     #   cryptography
@@ -67,10 +69,6 @@ click-default-group==1.2.4
     #   -r requirements.txt
     #   llm
     #   sqlite-utils
-colorama==0.4.6 ; sys_platform == 'win32'
-    # via
-    #   -r requirements.txt
-    #   click
 condense-json==1.1
     # via
     #   -r requirements.txt
@@ -123,7 +121,7 @@ django-permissionedforms==0.1
     # via
     #   -r requirements.txt
     #   wagtail
-django-storages==1.14.4
+django-storages[s3]==1.14.4
     # via -r requirements.txt
 django-stubs-ext==6.1.2
     # via
@@ -177,7 +175,7 @@ httpcore==1.0.9
     # via
     #   -r requirements.txt
     #   httpx
-httpcore2==2.16.0 ; sys_platform != 'emscripten'
+httpcore2==2.16.0
     # via
     #   -r requirements.txt
     #   httpx2
@@ -191,10 +189,6 @@ httpx2==2.16.0
     #   anthropic
     #   llm
     #   openai
-httpx2-jsfetch==1.0 ; sys_platform == 'emscripten'
-    # via
-    #   -r requirements.txt
-    #   httpx2
 idna==3.20
     # via
     #   -r requirements.txt
@@ -270,11 +264,6 @@ pillow-heif==1.8.1
     # via
     #   -r requirements.txt
     #   willow
-pip==26.3
-    # via
-    #   -r requirements.txt
-    #   llm
-    #   sqlite-utils
 platformdirs==4.14.5
     # via black
 pluggy==1.7.0
@@ -290,7 +279,7 @@ puremagic==2.2.0
     #   llm
 pycodestyle==2.15.0
     # via flake8
-pycparser==3.12 ; implementation_name != 'PyPy' and platform_python_implementation != 'PyPy'
+pycparser==3.12
     # via
     #   -r requirements.txt
     #   cffi
@@ -314,14 +303,10 @@ pygments==2.21.0
     # via
     #   -r requirements.txt
     #   rich
-pyjwt==2.15.1
+pyjwt[crypto]==2.15.1
     # via
     #   -r requirements.txt
     #   wagtail-mux
-pyreadline3==3.5.6 ; sys_platform == 'win32'
-    # via
-    #   -r requirements.txt
-    #   llm
 python-dateutil==2.9.0.post0
     # via
     #   -r requirements.txt
@@ -357,10 +342,6 @@ s3transfer==0.10.4
     #   boto3
 sentry-sdk==2.74.0
     # via -r requirements.txt
-setuptools==84.2.1
-    # via
-    #   -r requirements.txt
-    #   llm
 six==1.17.0
     # via
     #   -r requirements.txt
@@ -385,7 +366,7 @@ sqlite-utils==4.2.1
     # via
     #   -r requirements.txt
     #   llm
-sqlparse==0.5.4
+sqlparse==0.6.0
     # via
     #   -r requirements.txt
     #   django
@@ -401,7 +382,7 @@ telepath==0.3.1
     # via
     #   -r requirements.txt
     #   wagtail
-truststore==0.10.5 ; sys_platform != 'emscripten'
+truststore==0.10.5
     # via
     #   -r requirements.txt
     #   httpcore2
@@ -411,11 +392,9 @@ typing-extensions==4.16.0
     #   -r requirements.txt
     #   anthropic
     #   any-llm-sdk
-    #   anyio
     #   beautifulsoup4
     #   django-stubs-ext
     #   django-tasks
-    #   httpx2
     #   llm
     #   openai
     #   opentelemetry-api
@@ -426,11 +405,6 @@ typing-inspection==0.4.5
     # via
     #   -r requirements.txt
     #   pydantic
-tzdata==2026.6 ; sys_platform == 'win32'
-    # via
-    #   -r requirements.txt
-    #   django
-    #   faker
 urllib3==2.6.3
     # via
     #   -r requirements.txt
@@ -452,7 +426,7 @@ wagtailmedia==0.19.1
     # via -r requirements.txt
 whitenoise==6.12.0
     # via -r requirements.txt
-willow==1.12.0
+willow[heif]==1.12.0
     # via
     #   -r requirements.txt
     #   wagtail
