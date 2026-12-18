@@ -2,6 +2,7 @@
 have its link."""
 
 from django.db import models
+from django.utils.html import strip_tags
 from wagtail.admin.panels import FieldPanel
 from wagtail.api import APIField
 from wagtail.fields import RichTextField
@@ -47,3 +48,8 @@ class VideoPage(Page):
 
     class Meta:
         verbose_name = "video page"
+
+    @property
+    def has_intro(self):
+        """Whether the intro has any text: a blank one can be saved as <p></p>."""
+        return bool(strip_tags(self.intro).strip())

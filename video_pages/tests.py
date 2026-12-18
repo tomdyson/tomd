@@ -42,3 +42,8 @@ class VideoPageTest(SiteTestCase):
         self.page.show_site_header = False
         self.page.save()
         self.assertNotIn("<header", self.client.get("/a-song/").content.decode())
+
+    def test_blank_intro_is_left_out(self):
+        self.page.intro = '<p data-block-key="x"></p>'
+        self.page.save()
+        self.assertNotIn('class="copy', self.client.get("/a-song/").content.decode())
