@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% load wagtailcore_tags wagtail_mux_tags %}
+
+{% block extra_head %}
+    <meta name="robots" content="noindex" />
+{% endblock %}
+
+{% block content %}
+<div class="container sm:px-16 px-6 pt-8 pb-16 max-w-5xl">
+    <h1 class="text-5xl avenir font-bold leading-none tracking-tight text-gray-800 pb-6">{{ page.title }}</h1>
+
+    {% if page.intro %}
+        <div class="copy pb-4">{{ page.intro|richtext }}</div>
+    {% endif %}
+
+    {% if page.video and page.video.is_playable %}
+        <div class="my-4 max-w-3xl">
+            {% mux_player page.video default_hidden_captions=True %}
+        </div>
+        {% mux_player_script %}
+    {% endif %}
+</div>
+{% endblock %}
