@@ -55,6 +55,7 @@
 <body class="athelas text-gray-800">
     {% wagtailuserbar %}
 
+    {% block header %}
     <header class="sm:px-16 px-6 pt-8 pb-6 border-b border-gray-100">
         <h4 class="text-xl avenir font-normal">
             <a href="/" class="no-underline text-gray-800">tomd.org</a>
@@ -62,6 +63,7 @@
             <a href="/about/" class="no-underline text-gray-500">about</a>
         </h4>
     </header>
+    {% endblock %}
 
     <main>
         {% block content %}{% endblock %}

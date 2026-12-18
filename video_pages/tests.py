@@ -36,3 +36,9 @@ class VideoPageTest(SiteTestCase):
         response = self.client.get("/a-song/")
         self.assertEqual(response.status_code, 200)
         self.assertNotIn("<mux-player", response.content.decode())
+
+    def test_top_menu_can_be_turned_off(self):
+        self.assertIn("<header", self.client.get("/a-song/").content.decode())
+        self.page.show_site_header = False
+        self.page.save()
+        self.assertNotIn("<header", self.client.get("/a-song/").content.decode())

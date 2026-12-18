@@ -5,6 +5,8 @@
     <meta name="robots" content="noindex" />
 {% endblock %}
 
+{% block header %}{% if page.show_site_header %}{{ block.super }}{% endif %}{% endblock %}
+
 {% block content %}
 <div class="container sm:px-16 px-6 pt-8 pb-16 max-w-5xl">
     <h1 class="text-5xl avenir font-bold leading-none tracking-tight text-gray-800 pb-6">{{ page.title }}</h1>

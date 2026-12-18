@@ -26,10 +26,21 @@ class VideoPage(Page):
         features=["bold", "italic", "link"],
         help_text="Optional text shown under the title.",
     )
+    show_site_header = models.BooleanField(
+        default=True,
+        verbose_name="Show the top menu",
+        help_text="Untick for a page with just the title and the video.",
+    )
 
-    content_panels = Page.content_panels + [FieldPanel("intro"), FieldPanel("video")]
+    content_panels = Page.content_panels + [
+        FieldPanel("intro"),
+        FieldPanel("video"),
+        FieldPanel("show_site_header"),
+    ]
 
-    api_fields = [APIField("video", writable=True), APIField("intro", writable=True)]
+    api_fields = [
+        APIField(name, writable=True) for name in ["video", "intro", "show_site_header"]
+    ]
 
     parent_page_types = ["home.HomePage"]
     subpage_types = []
