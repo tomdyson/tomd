@@ -32,6 +32,7 @@ INSTALLED_APPS = [
     "home",
     "blog",
     "sibford_sessions",
+    "video_pages",
     "wagtail_mux",
     "wagtail.api.v3",
     "wagtail_ai",
