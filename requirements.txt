@@ -30,7 +30,7 @@ certifi==2025.11.12
     #   httpx
     #   requests
     #   sentry-sdk
-cffi==2.1.1 ; platform_python_implementation != 'PyPy'
+cffi==2.1.1
     # via cryptography
 charset-normalizer==3.4.4
     # via requests
@@ -43,8 +43,6 @@ click-default-group==1.2.4
     # via
     #   llm
     #   sqlite-utils
-colorama==0.4.6 ; sys_platform == 'win32'
-    # via click
 condense-json==1.1
     # via llm
 cryptography==51.0.1
@@ -81,7 +79,7 @@ django-ninja==1.8.0
     # via wagtail
 django-permissionedforms==0.1
     # via wagtail
-django-storages==1.14.4
+django-storages[s3]==1.14.4
     # via -r requirements.in
 django-stubs-ext==6.1.2
     # via django-tasks
@@ -111,7 +109,7 @@ h11==0.16.0
     #   httpcore2
 httpcore==1.0.9
     # via httpx
-httpcore2==2.16.0 ; sys_platform != 'emscripten'
+httpcore2==2.16.0
     # via httpx2
 httpx==0.28.1
     # via any-llm-sdk
@@ -120,8 +118,6 @@ httpx2==2.16.0
     #   anthropic
     #   llm
     #   openai
-httpx2-jsfetch==1.0 ; sys_platform == 'emscripten'
-    # via httpx2
 idna==3.20
     # via
     #   anyio
@@ -164,10 +160,6 @@ pillow==12.1.1
     #   wagtail
 pillow-heif==1.8.1
     # via willow
-pip==26.3
-    # via
-    #   llm
-    #   sqlite-utils
 pluggy==1.7.0
     # via
     #   llm
@@ -176,7 +168,7 @@ psycopg2-binary==2.9.10
     # via -r requirements.in
 puremagic==2.2.0
     # via llm
-pycparser==3.12 ; implementation_name != 'PyPy' and platform_python_implementation != 'PyPy'
+pycparser==3.12
     # via cffi
 pydantic==2.14.3
     # via
@@ -191,10 +183,8 @@ pydantic-core==2.50.4
     # via pydantic
 pygments==2.21.0
     # via rich
-pyjwt==2.15.1
+pyjwt[crypto]==2.15.1
     # via wagtail-mux
-pyreadline3==3.5.6 ; sys_platform == 'win32'
-    # via llm
 python-dateutil==2.9.0.post0
     # via
     #   botocore
@@ -216,8 +206,6 @@ s3transfer==0.10.4
     # via boto3
 sentry-sdk==2.74.0
     # via -r requirements.in
-setuptools==84.2.1
-    # via llm
 six==1.17.0
     # via
     #   mux-python
@@ -234,7 +222,7 @@ sqlite-fts4==1.0.3
     # via sqlite-utils
 sqlite-utils==4.2.1
     # via llm
-sqlparse==0.5.4
+sqlparse==0.6.1
     # via django
 swapper==1.5.0
     # via wagtail
@@ -242,7 +230,7 @@ tabulate==0.10.0
     # via sqlite-utils
 telepath==0.3.1
     # via wagtail
-truststore==0.10.5 ; sys_platform != 'emscripten'
+truststore==0.10.5
     # via
     #   httpcore2
     #   httpx2
@@ -250,11 +238,9 @@ typing-extensions==4.16.0
     # via
     #   anthropic
     #   any-llm-sdk
-    #   anyio
     #   beautifulsoup4
     #   django-stubs-ext
     #   django-tasks
-    #   httpx2
     #   llm
     #   openai
     #   opentelemetry-api
@@ -263,8 +249,6 @@ typing-extensions==4.16.0
     #   typing-inspection
 typing-inspection==0.4.5
     # via pydantic
-tzdata==2026.6 ; sys_platform == 'win32'
-    # via django
 urllib3==2.6.3
     # via
     #   botocore
@@ -285,5 +269,7 @@ wagtailmedia==0.19.1
     # via -r requirements.in
 whitenoise==6.12.0
     # via -r requirements.in
-willow==1.12.0
-    # via wagtail
+willow[heif]==1.12.0
+    # via
+    #   wagtail
+    #   willow
